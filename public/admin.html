@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EXIT-EASE — Admin Dashboard</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    .app-grid { display:grid; grid-template-columns:minmax(240px,280px) 1fr; gap:24px; align-items:flex-start; margin-top:24px; }
+    .sidebar-card { position:sticky; top:90px; }
+    .sidebar-nav { display:flex; flex-direction:column; gap:10px; margin-top:18px; }
+    .sidebar-nav a { display:block; padding:12px 14px; border-radius:12px; color:var(--text); border:1px solid transparent; }
+    .sidebar-nav a.active, .sidebar-nav a:hover { background:var(--bg-card2); border-color:var(--border); }
+    .section { display:none; }
+    .section.active { display:block; }
+    .detail-row { display:grid; grid-template-columns:150px 1fr; gap:12px; padding:14px 0; border-bottom:1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <div class="brand">EXIT-EASE<span>Admin Portal</span></div>
+    <div class="nav-links">
+      <span id="navName"></span>
+      <button class="nav-btn" onclick="logout()">Sign Out</button>
+    </div>
+  </div>
+  <main class="container">
+    <div class="page-header">
+      <h1>Admin Dashboard</h1>
+      <p>Manage students, review outpasses, and monitor gate activity from one place.</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-icon">🎓</div><div class="stat-label">Students</div><div class="stat-value" id="statStudents">0</div></div>
+      <div class="stat-card"><div class="stat-icon">📝</div><div class="stat-label">Outpasses</div><div class="stat-value" id="statOutpasses">0</div></div>
+      <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-label">Approved</div><div class="stat-value" id="statApproved">0</div></div>
+      <div class="stat-card"><div class="stat-icon">🚪</div><div class="stat-label">Outside Now</div><div class="stat-value" id="statOutside">0</div></div>
+    </div>
+
+    <div class="app-grid">
+      <aside class="card sidebar-card">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:50px;height:50px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;color:#0a0e1a;font-size:1.1rem;" id="avatarInitial">A</div>
+          <div>
+            <div id="sidebarName" style="font-weight:700;">Admin</div>
+            <div style="color:var(--text-muted);font-size:0.9rem;">Administrator</div>
+          </div>
+        </div>
+        <nav class="sidebar-nav">
+          <a href="#" class="active" onclick="showSection('overview')">Overview</a>
+          <a href="#" onclick="showSection('users')">Users</a>
+          <a href="#" onclick="showSection('outpasses')">Outpasses</a>
+          <a href="#" onclick="showSection('gate')">Gate logs</a>
+        </nav>
+      </aside>
+
+      <section>
+        <div id="sec-overview" class="section active card">
+          <h2>Overview</h2>
+          <p style="margin-bottom:18px;color:var(--text-muted);">Quick summary of current system status.</p>
+        </div>
+
+        <div id="sec-users" class="section card">
+          <h2>Student & Parent Directory</h2>
+          <p style="margin-bottom:18px;color:var(--text-muted);">All registered users and their assigned rooms.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Roll / Room</th><th>Joined</th></tr></thead>
+              <tbody id="usersTable">
+                <tr><td colspan="5" style="text-align:center;padding:40px;color:var(--text-muted)">Loading users...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="sec-outpasses" class="section card">
+          <h2>Outpass History</h2>
+          <p style="margin-bottom:18px;color:var(--text-muted);">Review all leave requests and their current status.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Student</th><th>Type</th><th>Destination</th><th>From</th><th>To</th><th>Status</th><th>Exit</th><th>Entry</th></tr></thead>
+              <tbody id="outpassesTable">
+                <tr><td colspan="8" style="text-align:center;padding:40px;color:var(--text-muted)">Loading outpasses...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="sec-gate" class="section card">
+          <h2>Gate Logs</h2>
+          <p style="margin-bottom:18px;color:var(--text-muted);">Track exits and entries for students who have scanned QR codes.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Student</th><th>Room</th><th>Exited</th><th>Returned</th><th>Status</th></tr></thead>
+              <tbody id="gateTable">
+                <tr><td colspan="5" style="text-align:center;padding:40px;color:var(--text-muted)">Loading gate logs...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast-container"></div>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

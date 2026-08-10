@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EXIT-EASE — Student Dashboard</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    .app-grid { display:grid; grid-template-columns:minmax(240px,280px) 1fr; gap:24px; align-items:flex-start; margin-top:24px; }
+    .sidebar-card { position:sticky; top:90px; }
+    .sidebar-nav { display:flex; flex-direction:column; gap:10px; margin-top:18px; }
+    .sidebar-nav a { display:block; padding:12px 14px; border-radius:12px; color:var(--text); border:1px solid transparent; }
+    .sidebar-nav a.active, .sidebar-nav a:hover { background:var(--bg-card2); border-color:var(--border); }
+    .section { display:none; }
+    .section.active { display:block; }
+    .outpass-item { display:flex; justify-content:space-between; gap:18px; padding:18px 0; border-bottom:1px solid var(--border); }
+    .outpass-item:last-child { border-bottom:none; }
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <div class="brand">EXIT-EASE<span>Student Portal</span></div>
+    <div class="nav-links">
+      <span id="navName"></span>
+      <button class="nav-btn" onclick="logout()">Sign Out</button>
+    </div>
+  </div>
+
+  <main class="container">
+    <div class="page-header">
+      <h1>Student Dashboard</h1>
+      <p>Submit leave requests, track approval status, and access QR codes.</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-icon">📄</div><div class="stat-label">Total Requests</div><div class="stat-value" id="statTotal">0</div></div>
+      <div class="stat-card"><div class="stat-icon">⏳</div><div class="stat-label">Pending</div><div class="stat-value" id="statPending">0</div></div>
+      <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-label">Approved</div><div class="stat-value" id="statApproved">0</div></div>
+      <div class="stat-card"><div class="stat-icon">❌</div><div class="stat-label">Rejected</div><div class="stat-value" id="statRejected">0</div></div>
+    </div>
+
+    <div class="app-grid">
+      <aside class="card sidebar-card">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:50px;height:50px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;color:#0a0e1a;font-size:1.1rem;" id="avatarInitial">S</div>
+          <div>
+            <div id="sidebarName" style="font-weight:700;">Student</div>
+            <div style="color:var(--text-muted);font-size:0.9rem;">Student Account</div>
+          </div>
+        </div>
+        <nav class="sidebar-nav">
+          <a href="#" class="active" onclick="showSection('dashboard', event)">Dashboard</a>
+          <a href="#" onclick="showSection('request', event)">New Request</a>
+          <a href="#" onclick="showSection('myRequests', event)">My Requests</a>
+          <a href="#" onclick="showSection('qrcode', event)">QR Codes</a>
+        </nav>
+      </aside>
+
+      <section>
+        <div id="sec-dashboard" class="section active card">
+          <h2>Welcome, <span id="welcomeName">Student</span></h2>
+          <p style="margin-bottom:18px;color:var(--text-muted);">See your latest requests and quick stats.</p>
+          <div id="recentList"></div>
+        </div>
+
+        <div id="sec-request" class="section card">
+          <h2>New Outpass Request</h2>
+          <p style="margin-bottom:18px;color:var(--text-muted);">Submit a leave request for staff review.</p>
+          <div style="margin-bottom:12px;padding:12px;border-radius:8px;background:var(--bg-card2);">
+            <strong style="display:block;margin-bottom:6px">Your Details</strong>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:0.95rem;color:var(--text-muted)">
+              <div><strong>Name:</strong> <span id="stuNameDisplay">Student</span></div>
+              <div><strong>Roll:</strong> <span id="stuRollDisplay">—</span></div>
+              <div><strong>Room:</strong> <span id="stuRoomDisplay">—</span></div>
+              <div><strong>Parent Email:</strong> <span id="stuParentEmailDisplay">—</span></div>
+              <div><strong>Parent Phone:</strong> <span id="stuParentPhoneDisplay">—</span></div>
+            </div>
+          </div>
+          <div class="form-group"><label>Leave Type</label><select id="leaveType"><option value="personal">Personal</option><option value="medical">Medical</option><option value="emergency">Emergency</option><option value="home">Home</option><option value="other">Other</option></select></div>
+          <div class="form-group"><label>Reason</label><textarea id="reason" placeholder="Why do you need leave?"></textarea></div>
+          <div class="form-group"><label>Destination</label><input id="destination" placeholder="Where are you going?"/></div>
+          <div class="form-row"><div class="form-group"><label>From</label><input type="date" id="fromDate"/></div><div class="form-group"><label>To</label><input type="date" id="toDate"/></div></div>
+          <button class="btn btn-primary" id="submitBtn" onclick="submitRequest()">Submit Request</button>
+        </div>
+
+        <div id="sec-myRequests" class="section card">
+          <h2>My Requests</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Type</th><th>Reason</th><th>Destination</th><th>From</th><th>To</th><th>Staff</th><th>Parent</th><th>Status</th></tr></thead>
+              <tbody id="requestsTable"><tr><td colspan="8" style="text-align:center;padding:40px;color:var(--text-muted)">Loading requests...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="sec-qrcode" class="section card">
+          <h2>QR Codes</h2>
+          <p style="margin-bottom:18px;color:var(--text-muted);">Approved leaves will appear here with QR codes to show at the gate.</p>
+          <div id="qrList"></div>
+          
+          <div style="margin-top:36px;padding-top:24px;border-top:1px solid var(--border);">
+            <h3 style="margin-bottom:12px;">Manual Gate Scan</h3>
+            <p style="margin-bottom:18px;color:var(--text-muted);font-size:0.9rem;">Or submit your Outpass ID and token directly to record exit/entry.</p>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Outpass ID</label>
+                <input type="text" id="manualOutpassId" placeholder="Paste your Outpass ID here"/>
+              </div>
+              <div class="form-group">
+                <label>QR Token</label>
+                <input type="text" id="manualQrToken" placeholder="Enter the token code"/>
+              </div>
+            </div>
+            <button class="btn btn-outline" onclick="studentManualScan()">Submit Scan</button>
+            <div id="manualScanResult" class="hidden" style="margin-top:16px;padding:12px;border-radius:8px;"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast-container"></div>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/student.js"></script>
+</body>
+</html>

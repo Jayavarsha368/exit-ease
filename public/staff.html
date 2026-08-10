@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EXIT-EASE — Staff Dashboard</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    .app-grid { display:grid; grid-template-columns:minmax(240px,280px) 1fr; gap:24px; align-items:flex-start; margin-top:24px; }
+    .sidebar-card { position:sticky; top:90px; }
+    .sidebar-nav { display:flex; flex-direction:column; gap:10px; margin-top:18px; }
+    .sidebar-nav a { display:block; padding:12px 14px; border-radius:12px; color:var(--text); border:1px solid transparent; }
+    .sidebar-nav a.active, .sidebar-nav a:hover { background:var(--bg-card2); border-color:var(--border); }
+    .section { display:none; }
+    .section.active { display:block; }
+    .outpass-item { display:flex; justify-content:space-between; gap:18px; padding:18px 0; border-bottom:1px solid var(--border); }
+    .outpass-item:last-child { border-bottom:none; }
+    .notification-banner {
+      margin-top:18px;
+      padding:14px 18px;
+      background:rgba(56, 189, 248, 0.12);
+      color:#e0f2fe;
+      border:1px solid rgba(56, 189, 248, 0.35);
+      border-radius:12px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-size:0.95rem;
+    }
+    .notification-banner.hidden { display:none; }
+    .modal-overlay { display:none; }
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <div class="brand">EXIT-EASE<span>Staff Portal</span></div>
+    <div class="nav-links">
+      <span id="navName"></span>
+      <button class="nav-btn" onclick="logout()">Sign Out</button>
+    </div>
+  </div>
+
+  <main class="container">
+    <div class="page-header">
+      <h1>Hostel Staff</h1>
+      <p>Review student requests, approve outpasses, and monitor activity.</p>
+      <div id="notificationBanner" class="notification-banner hidden"></div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-icon">📝</div><div class="stat-label">Pending</div><div class="stat-value" id="statPending">0</div></div>
+      <div class="stat-card"><div class="stat-icon">📊</div><div class="stat-label">Total Requests</div><div class="stat-value" id="statTotal">0</div></div>
+      <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-label">Approved Today</div><div class="stat-value" id="statApproved">0</div></div>
+      <div class="stat-card"><div class="stat-icon">❌</div><div class="stat-label">Rejected Today</div><div class="stat-value" id="statRejected">0</div></div>
+    </div>
+
+    <div class="app-grid">
+      <aside class="card sidebar-card">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:50px;height:50px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;color:#0a0e1a;font-size:1.1rem;" id="avatarInitial">S</div>
+          <div>
+            <div id="sidebarName" style="font-weight:700;">Staff</div>
+            <div style="color:var(--text-muted);font-size:0.9rem;">Hostel Staff</div>
+          </div>
+        </div>
+        <nav class="sidebar-nav">
+          <a href="#" class="active" onclick="showSection('dashboard', event)">Dashboard</a>
+          <a href="#" onclick="showSection('pending', event)">Pending Requests</a>
+          <a href="#" onclick="showSection('all', event)">All Requests</a>
+          <a href="#" onclick="showSection('students', event)">Student Directory</a>
+        </nav>
+      </aside>
+
+      <section>
+        <div id="sec-dashboard" class="section active card">
+          <h2>Dashboard</h2>
+          <p style="margin-bottom:18px;color:var(--text-muted);">Latest pending requests and request statistics.</p>
+          <div id="dashPendingList"></div>
+        </div>
+
+        <div id="sec-pending" class="section card">
+          <h2>Pending Requests</h2>
+          <p style="margin-bottom:18px;color:var(--text-muted);">Review and approve or reject the latest outpass requests.</p>
+          <div id="pendingList"></div>
+        </div>
+
+        <div id="sec-all" class="section card">
+          <h2>All Requests</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Student</th><th>Room</th><th>Type</th><th>Destination</th><th>From</th><th>To</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="allTable"><tr><td colspan="8" style="text-align:center;padding:40px;color:var(--text-muted)">Loading requests...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="sec-students" class="section card">
+          <h2>Student Directory</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>Roll</th><th>Room</th><th>Email</th><th>Parent Email</th></tr></thead>
+              <tbody id="studentsTable"><tr><td colspan="5" style="text-align:center;padding:40px;color:var(--text-muted)">Loading students...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="modal-overlay hidden" id="reviewModal">
+    <div class="modal">
+      <h3>Review Outpass</h3>
+      <div id="reviewDetails" style="margin-bottom:18px;color:var(--text-muted);"></div>
+      <div class="form-group">
+        <label>Remarks</label>
+        <textarea id="reviewRemarks" placeholder="Optional comments"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeReview()">Cancel</button>
+        <button class="btn btn-danger" onclick="submitReview('reject')">Reject</button>
+        <button class="btn btn-primary" onclick="submitReview('approve')">Approve</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/staff.js"></script>
+</body>
+</html>

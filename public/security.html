@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EXIT-EASE — Gate Security</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    .app-grid { display:grid; grid-template-columns:minmax(240px,280px) 1fr; gap:24px; align-items:flex-start; margin-top:24px; }
+    .sidebar-card { position:sticky; top:90px; }
+    .sidebar-nav { display:flex; flex-direction:column; gap:10px; margin-top:18px; }
+    .sidebar-nav a { display:block; padding:12px 14px; border-radius:12px; color:var(--text); border:1px solid transparent; }
+    .sidebar-nav a.active, .sidebar-nav a:hover { background:var(--bg-card2); border-color:var(--border); }
+    .section { display:none; }
+    .section.active { display:block; }
+    #qr-reader { width:100%; min-height:320px; background:var(--bg-card2); border-radius:16px; overflow:hidden; }
+    .scan-actions { display:grid; gap:16px; margin-top:24px; }
+    .scan-result { display:none; margin-top:20px; border-left:4px solid var(--accent); padding:18px; }
+    .camera-status { margin-top:10px; font-size:0.95rem; color:var(--text-muted); }
+    .camera-status.error { color: var(--danger); }
+    .camera-status.success { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <div class="brand">EXIT-EASE<span>Gate Security</span></div>
+    <div class="nav-links">
+      <span id="navName"></span>
+      <button class="nav-btn" onclick="logout()">Sign Out</button>
+    </div>
+  </div>
+
+  <main class="container">
+    <div class="page-header">
+      <h1>Gate Scanner</h1>
+      <p>Scan QR codes or use manual entry for students leaving and returning.</p>
+    </div>
+
+    <div class="app-grid">
+      <aside class="card sidebar-card">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:50px;height:50px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;color:#0a0e1a;font-size:1.1rem;" id="avatarInitial">G</div>
+          <div>
+            <div id="sidebarName" style="font-weight:700;">Security</div>
+            <div style="color:var(--text-muted);font-size:0.9rem;">Gate Team</div>
+          </div>
+        </div>
+        <nav class="sidebar-nav">
+          <a href="#" class="active" onclick="showSection('scan')">QR Scan</a>
+          <a href="#" onclick="showSection('logs')">Logs</a>
+        </nav>
+      </aside>
+
+      <section>
+        <div id="sec-scan" class="section active card">
+          <h2>Scan QR</h2>
+          <p style="margin-bottom:18px;color:var(--text-muted);">Open the camera to scan a student's outpass QR code.</p>
+          <div id="qr-reader"></div>
+
+          <div class="scan-actions">
+            <div>
+              <button class="btn btn-primary" onclick="startCamera()">Start Camera</button>
+              <div id="cameraStatus" class="camera-status">Camera not started. Click Start Camera to begin.</div>
+            </div>
+            <div class="card" style="padding:18px;">
+              <h3 style="margin-bottom:12px;color:var(--text);">Manual Scan</h3>
+              <div class="form-group"><label>Outpass ID</label><input id="manualOutpassId" placeholder="e.g. 645f8b..."/></div>
+              <div class="form-group"><label>QR Token</label><input id="manualToken" placeholder="Enter code token"/></div>
+              <button class="btn btn-outline" onclick="manualScan()">Submit Manual Scan</button>
+            </div>
+          </div>
+
+          <div class="card scan-result" id="scanResult">
+            <div style="display:flex;align-items:center;gap:14px;margin-bottom:12px;"><span id="scanIcon" style="font-size:1.8rem;">✅</span><div><strong id="scanTitle">Success</strong><p id="scanMsg" style="color:var(--text-muted);margin-top:6px;">Result details appear here.</p></div></div>
+            <div id="scanStudentInfo" style="color:var(--text-muted);"></div>
+            <button class="btn btn-outline" onclick="resetScan()" style="margin-top:16px;">Reset</button>
+          </div>
+        </div>
+
+        <div id="sec-logs" class="section card">
+          <h2>Gate Logs</h2>
+          <p style="margin-bottom:18px;color:var(--text-muted);">View recent entry and exit records for students.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Student</th><th>Room</th><th>Roll</th><th>Exit</th><th>Return</th><th>Status</th></tr></thead>
+              <tbody id="logsTable"><tr><td colspan="6" style="text-align:center;padding:40px;color:var(--text-muted)">Loading logs...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast-container"></div>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.7/minified/html5-qrcode.min.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/security.js"></script>
+</body>
+</html>
